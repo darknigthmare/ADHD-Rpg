@@ -20,6 +20,20 @@ Le fichier principal est `index.html`.
 
 Le decoupage de `index.html` se fait progressivement pour limiter les regressions. Les prochaines extractions JavaScript doivent suivre les domaines fonctionnels : sauvegarde, audio, quetes/planner, bataille, puis equipe/cloud.
 
+## Rendu temps reel de l'arene
+
+`js/neuroquest-sky.js` dessine le decor de l'arene en WebGL2, sans dependance :
+
+- ciel, soleil et phase de lune calcules depuis l'heure locale ; nuages volumetriques raymarches ;
+- meteo continue et deterministe (pluie, neige, brouillard, orage, sol mouille), uniquement en exterieur ;
+- lumiere indirecte et reflets des salles estimes depuis les mipmaps du decor ;
+- textures chargees a l'usage, trois niveaux de qualite choisis selon la fluidite, pause hors ecran.
+
+Le mode calme, un navigateur sans WebGL2 ou l'ouverture en `file://` gardent le decor CSS. La reduction des animations affiche une image fixe.
+Pour previsualiser, dans la console : `NeuroQuestSky.override = { date: new Date(2026, 5, 21, 19, 30), weather: { rain: 1, wetness: 1, cover: 1 } }`.
+
+Apres l'ajout d'un sprite ou d'un decor, lancer `python3 tools/build_scene_assets.py` (Pillow et NumPy) pour regenerer les LOD et les masques de ciel.
+
 ## Principe de progression
 
 Les XP et les PO recompensent une action accomplie : quete, sous-tache, Focus Raid ou haut fait. Laisser l'application ouverte ne genere pas de progression. Le repos au camp peut seulement recuperer des PV et preparer le bonus de repos.
@@ -44,6 +58,7 @@ Avant un deploiement, lancer :
 
 ```powershell
 node tools/check-app.mjs
+node tools/test-sky.mjs
 ```
 
 Ce controle verifie la syntaxe JavaScript, les identifiants HTML uniques et les references vers les assets locaux.
