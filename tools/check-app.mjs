@@ -112,6 +112,16 @@ for (const theme of premiumThemes) {
   }
 }
 
+for (const folder of ["unique", "premium"]) {
+  for (const name of fs.readdirSync(path.join(root, "assets", "monsters", folder)).filter(file => file.endsWith(".png"))) {
+    const lod = path.join(root, "assets", "monsters", "lod", folder, name.replace(/\.png$/, ".webp"));
+    if (!fs.existsSync(lod)) errors.push(`missing sprite LOD (python3 tools/build_scene_assets.py): ${path.relative(root, lod)}`);
+  }
+}
+for (const mask of ["premium/forest-sky.png", "premium/ruins-sky.png", "premium/cemetery-sky.png", "layers/zombie/sky.png", "layers/inferno/sky.png"]) {
+  if (!fs.existsSync(path.join(root, "assets", "backgrounds", mask))) errors.push(`missing sky mask: ${mask}`);
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;

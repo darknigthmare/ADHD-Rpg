@@ -17,6 +17,7 @@
   <script src="js/neuroquest-i18n.js?v=20260730"></script>
   <script src="js/neuroquest-a11y.js"></script>
   <script src="js/neuroquest-tooltips.js?v=20260730"></script>
+  <script src="js/neuroquest-sky.js?v=20261222"></script>
 
   <!-- Friendly runtime error boundary -->
   <script>
@@ -56,7 +57,7 @@
   </script>
 
   <!-- Embedded CSS Stylesheet -->
-    <link rel="stylesheet" href="assets/css/app.css?v=20260730">
+    <link rel="stylesheet" href="assets/css/app.css?v=20261222">
 </head>
 <body>
 
@@ -2890,6 +2891,7 @@
       normalizeQoLSettings();
       document.body.classList.toggle('qol-reduced-motion', !!state.qol.reduceMotion);
       document.body.classList.toggle('qol-calm-visuals', !!state.qol.calmVisuals);
+      syncArenaSky();
       const hint = document.getElementById('qol-shortcuts-hint');
       if (hint) hint.style.display = state.qol.keyboardShortcuts ? 'flex' : 'none';
     }
@@ -5015,7 +5017,10 @@
     });
 
     function createMonsterImageTemplate(src, skinId) {
-      return `<img class="premium-monster-img" src="${src}" alt="" loading="lazy" decoding="async" data-skin-id="${skinId}">`;
+      // LOD : le navigateur prend la copie 192 px, ou l'original si la taille affichee l'exige.
+      const lod = src.replace('assets/monsters/', 'assets/monsters/lod/').replace(/\.png$/, '.webp');
+      const size = /boss|raid/.test(src) ? 156 : 96;
+      return `<img class="premium-monster-img" src="${src}" srcset="${lod} 192w, ${src} 420w" sizes="${size}px" alt="" loading="lazy" decoding="async" data-skin-id="${skinId}">`;
     }
 
     const PREMIUM_MONSTER_ASSETS = {
@@ -7009,6 +7014,7 @@
         battleViewport.appendChild(overlayDiv);
       }
       
+      syncArenaSky();
       if (overlayDiv) {
         const hour = new Date().getHours();
         const isNight = hour >= 19 || hour <= 6;
@@ -7038,6 +7044,18 @@
         }
       }
       createIcons();
+    }
+
+    // Rendu temps reel (js/neuroquest-sky.js). La meteo CSS ci-dessus reste le secours sans WebGL2.
+    function syncArenaSky() {
+      const activeBg = document.querySelector('.battle-bg.active');
+      if (!activeBg) return;
+      window.NeuroQuestSky?.update({
+        theme: state.theme || 'medieval',
+        biome: activeBg.id.replace('bg-', ''),
+        enabled: !state.qol?.calmVisuals,
+        reducedMotion: !!state.qol?.reduceMotion
+      });
     }
 
     function pickBattleWeatherClass(biomeId, seed = Math.random()) {
@@ -7425,7 +7443,8 @@
         animationName = 'star-twinkle';
         duration = Math.random() * 2.0 + 1.0;
       } else if (theme === 'noir') {
-        // Film Noir rain falling
+        // Film Noir rain falling (decor de secours : la scene temps reel est en interieur)
+        if (window.NeuroQuestSky?.isActive()) return;
         particle.style.width = '1px';
         particle.style.height = Math.random() * 15 + 10 + 'px';
         particle.style.background = 'rgba(255, 255, 255, 0.4)';

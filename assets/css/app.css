@@ -7412,3 +7412,33 @@
         gap: 0.1rem;
       }
     }
+
+    /* Rendu temps reel de l'arene : js/neuroquest-sky.js pose .sky-on une fois la scene prete. */
+    .battle-sky-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: none;
+      pointer-events: none;
+    }
+    .sky-on .battle-sky-canvas { display: block; }
+    .quest-focus-active .battle-sky-canvas { filter: blur(4px) brightness(0.4); }
+    body .sky-on .battle-bg .battle-sky,
+    body .sky-on .battle-bg .battle-ground,
+    .sky-on .weather-layer { display: none !important; }
+    body .sky-on.sky-no-props .battle-bg .battle-objects { visibility: hidden; }
+    .sky-on .monster-reward-preview {
+      padding: 0.1rem 0.25rem;
+      border-radius: 3px;
+      background: rgba(2, 6, 23, 0.62);
+    }
+    .sky-on .arena-rest-message:not(.hidden) {
+      width: fit-content;
+      max-width: 50%;
+      padding: 0.2rem 0.7rem;
+      border-radius: 6px;
+      color: var(--text-primary);
+      background: rgba(2, 6, 23, 0.6);
+    }
